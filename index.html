@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Dars Reja — 11-12 Yosh</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#08091a;font-family:'Nunito',sans-serif;color:#f1f5f9}
+
+/* ── LAYOUT ── */
+.deck{height:100vh;display:flex;flex-direction:column}
+.viewport{flex:1;position:relative;overflow:hidden}
+.slide{
+  position:absolute;inset:0;
+  padding:2rem 2.8rem 1rem;
+  overflow-y:auto;
+  opacity:0;transform:translateY(40px);
+  transition:opacity .35s ease,transform .35s ease;
+  pointer-events:none;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;
+}
+.slide::-webkit-scrollbar{width:4px}
+.slide::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px}
+.slide.active{opacity:1;transform:translateY(0);pointer-events:all}
+.slide.exit{opacity:0;transform:translateY(-30px)}
+
+/* ── NAV ── */
+.nav{
+  height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;border-top:1px solid rgba(255,255,255,.07);
+  background:rgba(8,9,26,.95);flex-shrink:0;gap:1rem;
+}
+.nbtn{
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;
+  padding:8px 22px;border-radius:50px;cursor:pointer;border:none;
+  background:rgba(255,255,255,.1);color:#fff;transition:.2s;white-space:nowrap;
+}
+.nbtn:hover{background:rgba(255,255,255,.18)}
+.nbtn:disabled{opacity:.25;cursor:not-allowed}
+.dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center}
+.dot{
+  width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);
+  cursor:pointer;transition:all .3s;flex-shrink:0;
+}
+.dot.on{width:20px;border-radius:4px;background:#fff}
+.dot.ai.on{background:#60a5fa}
+.dot.sc.on{background:#4ade80}
+.dot.wb.on{background:#fbbf24}
+.ctr{font-size:12px;color:rgba(255,255,255,.3);white-space:nowrap;min-width:42px;text-align:center}
+
+/* ── STARS BG ── */
+.stars{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 20% 30%,#0d1540 0%,transparent 55%),
+             radial-gradient(ellipse at 80% 70%,#120a30 0%,transparent 55%),
+             #08091a;
+}
+.stars::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.6),transparent),
+    radial-gradient(1px 1px at 34% 8%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.5px 1.5px at 56% 25%,rgba(255,255,255,.7),transparent),
+    radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1px 1px at 91% 38%,rgba(255,255,255,.3),transparent),
+    radial-gradient(1.5px 1.5px at 5% 55%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1px 1px at 23% 72%,rgba(255,255,255,.6),transparent),
+    radial-gradient(1px 1px at 45% 88%,rgba(255,255,255,.3),transparent),
+    radial-gradient(1.5px 1.5px at 67% 65%,rgba(255,255,255,.5),transparent),
+    radial-gradient(1px 1px at 88% 82%,rgba(255,255,255,.4),transparent);
+}
+
+/* ── HELPERS ── */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:50px;font-size:12px;font-weight:800;letter-spacing:.3px}
+.c-ai{background:rgba(96,165,250,.15);color:#93c5fd;border:1px solid rgba(96,165,250,.25)}
+.c-sc{background:rgba(74,222,128,.15);color:#86efac;border:1px solid rgba(74,222,128,.25)}
+.c-wb{background:rgba(251,191,36,.15);color:#fde68a;border:1px solid rgba(251,191,36,.25)}
+.c-gold{background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.3)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* ═══════════════════════════════════════════
+   SLIDE 0 — TITLE
+═══════════════════════════════════════════ */
+#s0{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4rem}
+.hero-rocket{font-size:96px;line-height:1;animation:float 3s ease-in-out infinite}
+.hero-title{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(2.8rem,5.5vw,5rem);line-height:1;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{font-size:1.15rem;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.5px}
+.hero-pills{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pill{padding:10px 24px;border-radius:50px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.p-ai{background:rgba(96,165,250,.18);color:#93c5fd;border:2px solid rgba(96,165,250,.35)}
+.p-sc{background:rgba(74,222,128,.18);color:#86efac;border:2px solid rgba(74,222,128,.35)}
+.p-wb{background:rgba(251,191,36,.18);color:#fde68a;border:2px solid rgba(251,191,36,.35)}
+.hero-stats{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem}
+.hs{text-align:center}
+.hs-n{font-family:'Fredoka One',cursive;font-size:3rem;line-height:1}
+.hs-l{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.4);margin-top:4px}
+.ai-c{color:#60a5fa}.sc-c{color:#4ade80}.wb-c{color:#fbbf24}.gold-c{color:#fbbf24}
+
+/* ═══════════════════════════════════════════
+   SLIDE 1 — ROADMAP
+═══════════════════════════════════════════ */
+#s1{gap:1.2rem}
+.road-title{font-family:'Fredoka One',cursive;font-size:2.2rem;margin-bottom:.2rem}
+.road-sub{color:rgba(255,255,255,.5);font-size:14px;font-weight:700;margin-bottom:.6rem}
+.road-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:1}
+.road-col{
+  border-radius:20px;padding:1.8rem 1.5rem;
+  display:flex;flex-direction:column;gap:14px;
+  border:1.5px solid;
+}
+.road-col.ai{background:rgba(59,130,246,.07);border-color:rgba(59,130,246,.25)}
+.road-col.sc{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.25)}
+.road-col.wb{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.25)}
+.road-icon{font-size:52px;line-height:1;animation:float 3.5s ease-in-out infinite}
+.road-icon.sc{animation-delay:.8s}.road-icon.wb{animation-delay:1.6s}
+.road-col-title{font-family:'Fredoka One',cursive;font-size:1.7rem}
+.road-col.ai .road-col-title{color:#60a5fa}
+.road-col.sc .road-col-title{color:#4ade80}
+.road-col.wb .road-col-title{color:#fbbf24}
+.road-weeks{font-size:12px;font-weight:800;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px}
+.road-tools{display:flex;flex-direction:column;gap:7px}
+.rtool{
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
+  padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)
+}
+.road-badge{
+  margin-top:auto;padding:8px 12px;border-radius:12px;
+  font-size:12px;font-weight:800;text-align:center;
+}
+.road-col.ai .road-badge{background:rgba(59,130,246,.2);color:#93c5fd}
+.road-col.sc .road-badge{background:rgba(34,197,94,.2);color:#86efac}
+.road-col.wb .road-badge{background:rgba(245,158,11,.2);color:#fde68a}
+
+/* ═══════════════════════════════════════════
+   LESSON SLIDES (2, 3, 5, 6, 7, 9, 10)
+═══════════════════════════════════════════ */
+.lesson-slide{gap:1rem}
+.ls-header{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.ls-week{font-family:'Fredoka One',cursive;font-size:1.9rem;line-height:1}
+.ls-week.ai{color:#60a5fa}.ls-week.sc{color:#4ade80}.ls-week.wb{color:#fbbf24}
+.ls-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reward{display:flex;align-items:center;gap:6px;padding:5px 14px;border-radius:50px;background:rgba(251,191,36,.13);color:#fde68a;border:1px solid rgba(251,191,36,.25);font-size:12px;font-weight:800}
+
+.cards-2x2{
+  display:grid;grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  gap:14px;flex:1;min-height:0
+}
+.lcard{
+  border-radius:18px;padding:1.3rem 1.4rem;
+  display:flex;flex-direction:column;gap:10px;
+  border:1px solid;transition:transform .2s;
+}
+.lcard:hover{transform:translateY(-2px)}
+.lcard.ai{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.22)}
+.lcard.sc{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.22)}
+.lcard.wb{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.22)}
+.lcard-top{display:flex;align-items:center;gap:12px}
+.lnum{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:18px;flex-shrink:0;
+}
+.n-ai{background:rgba(59,130,246,.25);color:#93c5fd}
+.n-sc{background:rgba(34,197,94,.25);color:#86efac}
+.n-wb{background:rgba(245,158,11,.25);color:#fde68a}
+.ltitle{font-weight:900;font-size:15px;line-height:1.3;color:#f1f5f9}
+.lwow{
+  font-size:13px;color:rgba(255,255,255,.7);
+  background:rgba(255,255,255,.05);
+  border-radius:10px;padding:9px 12px;line-height:1.55;
+  display:flex;gap:8px;flex:1;
+}
+.lws{flex-shrink:0;font-size:16px}
+.ltool{font-size:12px;color:rgba(255,255,255,.38);font-weight:700;display:flex;gap:6px;align-items:center}
+
+/* ═══════════════════════════════════════════
+   DEMO DAY SLIDES (4, 8, 12)
+═══════════════════════════════════════════ */
+.demo-slide{display:flex;flex-direction:column;gap:1rem}
+.demo-banner{
+  border-radius:20px;padding:1.6rem 2rem;
+  display:flex;align-items:center;gap:1.5rem;flex-shrink:0;
+}
+.demo-banner.ai-bg{background:linear-gradient(135deg,rgba(37,99,235,.35),rgba(124,58,237,.25));border:1.5px solid rgba(96,165,250,.35)}
+.demo-banner.sc-bg{background:linear-gradient(135deg,rgba(5,150,105,.35),rgba(37,99,235,.2));border:1.5px solid rgba(74,222,128,.35)}
+.demo-banner.wb-bg{background:linear-gradient(135deg,rgba(217,119,6,.4),rgba(239,68,68,.25));border:1.5px solid rgba(251,191,36,.35)}
+.demo-trophy{font-size:72px;line-height:1;animation:pulse 2s ease-in-out infinite;flex-shrink:0}
+.demo-text{flex:1}
+.demo-heading{font-family:'Fredoka One',cursive;font-size:2rem;line-height:1;margin-bottom:.4rem}
+.demo-desc{font-size:14px;color:rgba(255,255,255,.65);font-weight:700;line-height:1.5}
+.demo-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:.7rem}
+.demo-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+.demo-stats{
+  border-radius:18px;padding:1.5rem;
+  display:flex;flex-direction:column;gap:14px;justify-content:center;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+}
+.demo-stats-title{font-family:'Fredoka One',cursive;font-size:1.2rem;color:rgba(255,255,255,.7)}
+.d-stat{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05)}
+.d-stat-icon{font-size:28px;line-height:1}
+.d-stat-val{font-family:'Fredoka One',cursive;font-size:1.6rem;line-height:1}
+.d-stat-lbl{font-size:12px;color:rgba(255,255,255,.45);font-weight:700}
+.demo-lessons{display:flex;flex-direction:column;gap:14px}
+
+/* ═══════════════════════════════════════════
+   BADGES SLIDE
+═══════════════════════════════════════════ */
+#s11{gap:.9rem}
+.bdg-header{font-family:'Fredoka One',cursive;font-size:2.2rem}
+.bdg-sub{color:rgba(255,255,255,.45);font-size:13px;font-weight:700;margin-top:.2rem}
+.bdg-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;flex:1;min-height:0;
+}
+.badge-card{
+  border-radius:16px;padding:1.1rem 1rem;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  border:1px solid;transition:transform .2s;cursor:default;
+}
+.badge-card:hover{transform:translateY(-3px)}
+.badge-card.ai{background:rgba(59,130,246,.09);border-color:rgba(59,130,246,.25)}
+.badge-card.sc{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.25)}
+.badge-card.wb{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.25)}
+.badge-icon{font-size:40px;line-height:1}
+.badge-name{font-family:'Fredoka One',cursive;font-size:1rem;line-height:1.2}
+.badge-card.ai .badge-name{color:#93c5fd}
+.badge-card.sc .badge-name{color:#86efac}
+.badge-card.wb .badge-name{color:#fde68a}
+.badge-desc{font-size:11px;color:rgba(255,255,255,.45);font-weight:700;line-height:1.4}
+
+/* ═══════════════════════════════════════════
+   FINALE SLIDE
+═══════════════════════════════════════════ */
+#s12{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4rem}
+.finale-icon{font-size:100px;line-height:1;animation:pulse 1.5s ease-in-out infinite}
+.finale-title{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(2.5rem,5vw,4.5rem);line-height:1;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.finale-sub{font-size:1.1rem;font-weight:700;color:rgba(255,255,255,.6);max-width:520px}
+.cert-frame{
+  border:2px dashed rgba(251,191,36,.45);border-radius:24px;
+  padding:2rem 3rem;max-width:520px;width:100%;
+  background:rgba(251,191,36,.04);
+}
+.cert-crown{font-size:48px;margin-bottom:.5rem}
+.cert-name{font-family:'Fredoka One',cursive;font-size:2rem;color:#fbbf24}
+.cert-tagline{font-size:13px;font-weight:700;color:rgba(255,255,255,.5);margin-top:.4rem;line-height:1.5}
+.finale-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ftag{padding:8px 18px;border-radius:50px;font-weight:800;font-size:13px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="deck">
+<div class="viewport" id="vp">
+
+<!-- ─── 0: TITLE ─── -->
+<div class="slide active" id="s0">
+  <div class="hero-rocket">🚀</div>
+  <div class="hero-title">30-Dars Reja<br>11–12 Yosh</div>
+  <div class="hero-sub">AI · SCRATCH · WEB DEV — TEXNOLOGIYALAR DUNYOSI!</div>
+  <div class="hero-pills">
+    <div class="pill p-ai">🤖 AI Vositalar</div>
+    <div class="pill p-sc">🎮 Scratch</div>
+    <div class="pill p-wb">🌐 Web Dev</div>
+  </div>
+  <div class="hero-stats">
+    <div class="hs"><div class="hs-n ai-c">10</div><div class="hs-l">AI Dars</div></div>
+    <div class="hs"><div class="hs-n sc-c">10</div><div class="hs-l">Scratch Dars</div></div>
+    <div class="hs"><div class="hs-n wb-c">10</div><div class="hs-l">Web Dars</div></div>
+    <div class="hs"><div class="hs-n gold-c">15</div><div class="hs-l">Hafta</div></div>
+    <div class="hs"><div class="hs-n" style="color:#f472b6">3</div><div class="hs-l">Sertifikat</div></div>
+  </div>
+</div>
+
+<!-- ─── 1: ROADMAP ─── -->
+<div class="slide" id="s1">
+  <div style="font-family:'Fredoka One',cursive;font-size:2.2rem;margin-bottom:.2rem">Bu Kurs Nima Beradi?</div>
+  <div style="color:rgba(255,255,255,.45);font-size:13px;font-weight:700;margin-bottom:.4rem">Uch oyda siz haqiqiy texnolog bo'lasiz!</div>
+  <div class="road-grid">
+    <div class="road-col ai">
+      <div class="road-icon">🤖</div>
+      <div class="road-col-title">AI Vositalar</div>
+      <div class="road-weeks">1–5 hafta · 10 dars</div>
+      <div class="road-tools">
+        <div class="rtool">💬 ChatGPT — matn yozish</div>
+        <div class="rtool">🎨 Leonardo.ai — rasm yaratish</div>
+        <div class="rtool">🎬 Kling AI — video animatsiya</div>
+        <div class="rtool">🎵 Suno.ai — musiqa yaratish</div>
+        <div class="rtool">🔊 ElevenLabs — ovoz klonlash</div>
+      </div>
+      <div class="road-badge">🏅 AI Portfolio Sertifikat</div>
+    </div>
+    <div class="road-col sc">
+      <div class="road-icon sc">🎮</div>
+      <div class="road-col-title">Scratch</div>
+      <div class="road-weeks">6–10 hafta · 10 dars</div>
+      <div class="road-tools">
+        <div class="rtool">✨ Birinchi animatsiya</div>
+        <div class="rtool">🕹️ Keyboard bilan boshqaruv</div>
+        <div class="rtool">❤️ Score va hayot tizimi</div>
+        <div class="rtool">🦸 AI rasm → Sprite</div>
+        <div class="rtool">🏆 O'z o'yiningni yaratish</div>
+      </div>
+      <div class="road-badge">🏅 Game Dev Pro Sertifikat</div>
+    </div>
+    <div class="road-col wb">
+      <div class="road-icon wb">🌐</div>
+      <div class="road-col-title">Web Dev</div>
+      <div class="road-weeks">11–15 hafta · 10 dars</div>
+      <div class="road-tools">
+        <div class="rtool">🔍 Chrome DevTools sirlari</div>
+        <div class="rtool">📄 HTML — birinchi sahifa</div>
+        <div class="rtool">🎨 CSS — chiroylash sehri</div>
+        <div class="rtool">🌟 Portfolio sayt yaratish</div>
+        <div class="rtool">🚀 Saytni internetga chiqarish</div>
+      </div>
+      <div class="road-badge">🏅 Full Stack Kids Sertifikat</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 2: AI HAFTA 1–2 ─── -->
+<div class="slide lesson-slide" id="s2">
+  <div class="ls-header">
+    <div class="ls-week ai">🤖 AI — 1 va 2-Hafta: Birinchi Uchrashуv</div>
+    <div class="ls-meta">
+      <span class="chip c-ai">Darslar 1–4</span>
+      <span class="reward">🏆 Sovg'a: AI Explorer + Creator Badge</span>
+    </div>
+  </div>
+  <div class="cards-2x2">
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">1</div><div class="ltitle">AI nima va u qanday o'ylaydi?</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>ChatGPT ga "sen mening yordamchimsan, menga qo'shiq yoz" deyiladi — bola o'z qo'shig'ini oladi!</span></div>
+      <div class="ltool">🛠 ChatGPT (telefonda) — har bola o'z promptini yozadi</div>
+    </div>
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">2</div><div class="ltitle">AI Rasm Chizuvchi</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Har bola o'z "superqahramon" rasmini AI bilan yaratadi va chop etiladi!</span></div>
+      <div class="ltool">🛠 Leonardo.ai — telefon/laptop, prompt yozish mashqi</div>
+    </div>
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">3</div><div class="ltitle">Rasmni Jonlashtirish — Kling AI</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>O'tgan darsda yaratilgan superqahramon rasm videoga aylanadi — bola uni telefoniga saqlaydi!</span></div>
+      <div class="ltool">🛠 Kling AI yoki Runway ML</div>
+    </div>
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">4</div><div class="ltitle">O'z Ovozini Klonlash</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Bola 10 soniya gapiradi — AI uning ovozida boshqa matn o'qiydi!</span></div>
+      <div class="ltool">🛠 ElevenLabs — laptop kerak, natija telefondan tinglanadi</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 3: AI HAFTA 3–4 ─── -->
+<div class="slide lesson-slide" id="s3">
+  <div class="ls-header">
+    <div class="ls-week ai">🤖 AI — 3 va 4-Hafta: Musiqa, Video va Prompt Sirlari</div>
+    <div class="ls-meta">
+      <span class="chip c-ai">Darslar 5–8</span>
+      <span class="reward">🏆 Sovg'a: Music Producer + Prompt Master Badge</span>
+    </div>
+  </div>
+  <div class="cards-2x2">
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">5</div><div class="ltitle">AI bilan Qo'shiq Yozish</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Har bola o'z ismidagi qo'shiqni yaratadi — sinf oxirida hammaga tinglatiladi!</span></div>
+      <div class="ltool">🛠 Suno.ai — telefonda ishlaydi</div>
+    </div>
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">6</div><div class="ltitle">AI Multfilm Qahramoni Yaratish</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>"Mening multfilm qahramonim" — rasm + ovoz + harakat = mini klip!</span></div>
+      <div class="ltool">🛠 Leonardo + ElevenLabs + CapCut AI</div>
+    </div>
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">7</div><div class="ltitle">Yaxshi Prompt = Yaxshi Natija</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>"Prompt musobaqa" — kim eng chiroyli rasmni yaratadi? Sinf ovoz beradi!</span></div>
+      <div class="ltool">🛠 Leonardo.ai — musobaqa formatida</div>
+    </div>
+    <div class="lcard ai">
+      <div class="lcard-top"><div class="lnum n-ai">8</div><div class="ltitle">AI Yolg'on Gapira Oladimi?</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>"Deepfake detektiv" — haqiqiy vs AI rasm/video — kim topadi?!</span></div>
+      <div class="ltool">🛠 ChatGPT, real misollar, munozara</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 4: AI DEMO DAY ─── -->
+<div class="slide demo-slide" id="s4">
+  <div class="demo-banner ai-bg">
+    <div class="demo-trophy">🎉</div>
+    <div class="demo-text">
+      <div class="demo-heading" style="color:#93c5fd">AI Demo Day #1 — 5-Hafta!</div>
+      <div class="demo-desc">Siz haqiqiy AI yaratuvchisiz! Barcha ishlaringizni sinfdoshlaringizga ko'rsating!</div>
+      <div class="demo-chips">
+        <span class="chip c-ai">📸 Superqahramon rasmlar</span>
+        <span class="chip c-ai">🎬 AI Klip videolar</span>
+        <span class="chip c-ai">🎵 O'z qo'shig'ingiz</span>
+        <span class="chip c-ai">🔊 Klonlangan ovoz</span>
+      </div>
+    </div>
+  </div>
+  <div class="demo-body">
+    <div class="demo-stats">
+      <div class="demo-stats-title">5 haftada yaratildi 🎨</div>
+      <div class="d-stat"><div class="d-stat-icon">🎨</div><div><div class="d-stat-val ai-c">10+</div><div class="d-stat-lbl">AI rasm yaratildi</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🎬</div><div><div class="d-stat-val ai-c">5+</div><div class="d-stat-lbl">Video animatsiya</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🎵</div><div><div class="d-stat-val ai-c">1</div><div class="d-stat-lbl">Shaxsiy qo'shiq</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">💼</div><div><div class="d-stat-val ai-c">1</div><div class="d-stat-lbl">Biznes g'oyasi pitch</div></div></div>
+    </div>
+    <div class="demo-lessons">
+      <div class="lcard ai" style="flex:1">
+        <div class="lcard-top"><div class="lnum n-ai">9</div><div class="ltitle">AI bilan Biznes G'oyasi</div></div>
+        <div class="lwow"><span class="lws">⭐</span><span>"Men nima muammo hal qilardim?" — AI yordamida mini pitch tuzish!</span></div>
+        <div class="ltool">🛠 ChatGPT + Gamma.app — taqdimot avtomatik yaratiladi</div>
+      </div>
+      <div class="lcard ai" style="flex:1">
+        <div class="lcard-top"><div class="lnum n-ai">10</div><div class="ltitle">AI Mini Demo Day 🎤</div></div>
+        <div class="lwow"><span class="lws">⭐</span><span>Har bola 2 daqiqa — "Men AI bilan nima yaratdim" — sinfdoshlarga ko'rsatadi!</span></div>
+        <div class="ltool">🛠 Barcha AI ishlar — Google Slides yoki Canva</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 5: SCRATCH HAFTA 6–7 ─── -->
+<div class="slide lesson-slide" id="s5">
+  <div class="ls-header">
+    <div class="ls-week sc">🎮 Scratch — 6 va 7-Hafta: Kod Yozish Boshlanadi!</div>
+    <div class="ls-meta">
+      <span class="chip c-sc">Darslar 11–14</span>
+      <span class="reward">🏆 Sovg'a: Coder + Game Dev Badge</span>
+    </div>
+  </div>
+  <div class="cards-2x2">
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">11</div><div class="ltitle">Scratch — Birinchi Animatsiya</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>45 daqiqada o'z ismingni ekranda raqsga tushirasan!</span></div>
+      <div class="ltool">🛠 Scratch.mit.edu — laptop kerak</div>
+    </div>
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">12</div><div class="ltitle">Klaviatura bilan Boshqarish</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Bola o'z qahramonini yaratib, uni harakat qildiradi — birinchi o'yin!</span></div>
+      <div class="ltool">🛠 Scratch — sprite yaratish, kostum chizish</div>
+    </div>
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">13</div><div class="ltitle">Score va Hayot (Lives)</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>O'z o'yiniga ball va 3 ta jon qo'shadi — haqiqiy o'yinga o'xshab qoladi!</span></div>
+      <div class="ltool">🛠 Scratch — variable, if/then bloklari</div>
+    </div>
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">14</div><div class="ltitle">Dushman va To'siqlar</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Clone bloki — bir vaqtda 20 ta dushman hosil bo'ladi!</span></div>
+      <div class="ltool">🛠 Scratch — clone, random movement</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 6: SCRATCH HAFTA 8–9 ─── -->
+<div class="slide lesson-slide" id="s6">
+  <div class="ls-header">
+    <div class="ls-week sc">🎮 Scratch — 8 va 9-Hafta: Platformer + AI Bilan Birlashuv!</div>
+    <div class="ls-meta">
+      <span class="chip c-sc">Darslar 15–18</span>
+      <span class="reward">🏆 Sovg'a: Game Designer + Hybrid Creator Badge</span>
+    </div>
+  </div>
+  <div class="cards-2x2">
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">15</div><div class="ltitle">Platformer — Sakrash va Yerga Tushish</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Super Mario uslubida o'yin — bola o'zi sakrab tura oladigan qahramon yaratadi!</span></div>
+      <div class="ltool">🛠 Scratch — gravity simulyatsiya</div>
+    </div>
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">16</div><div class="ltitle">Platformer — Bosqichlar va Timer</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>2 ta bosqich, timer, g'alaba ekrani — to'liq o'yin tayyor!</span></div>
+      <div class="ltool">🛠 Scratch — backdrop o'zgartirish, broadcast</div>
+    </div>
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">17</div><div class="ltitle">AI Rasm → Scratch Sprite!</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Leonardo da yaratgan superqahramonni Scratch ga import qilib, u o'yinda harakat qiladi!</span></div>
+      <div class="ltool">🛠 Leonardo.ai + Scratch — PNG export, sprite import</div>
+    </div>
+    <div class="lcard sc">
+      <div class="lcard-top"><div class="lnum n-sc">18</div><div class="ltitle">Viktorina O'yini</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Har bola o'z fanidan 5 savol tuzadi — sinfdoshlari o'ynaydi!</span></div>
+      <div class="ltool">🛠 Scratch — ask/answer bloki, list</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 7: SCRATCH DEMO DAY ─── -->
+<div class="slide demo-slide" id="s7">
+  <div class="demo-banner sc-bg">
+    <div class="demo-trophy">🕹️</div>
+    <div class="demo-text">
+      <div class="demo-heading" style="color:#86efac">Scratch Demo Day #2 — 10-Hafta!</div>
+      <div class="demo-desc">O'yinlar Festivali! Sinfdoshlar o'yinlaringizni o'ynaydi va "Eng yaxshi o'yin" tanlanadi!</div>
+      <div class="demo-chips">
+        <span class="chip c-sc">🦸 AI Superqahramon Sprite</span>
+        <span class="chip c-sc">🏃 Platformer o'yini</span>
+        <span class="chip c-sc">❓ Viktorina o'yini</span>
+        <span class="chip c-sc">🎖️ Proyektor taqdimoti</span>
+      </div>
+    </div>
+  </div>
+  <div class="demo-body">
+    <div class="demo-stats">
+      <div class="demo-stats-title">5 haftada o'rganildi 💻</div>
+      <div class="d-stat"><div class="d-stat-icon">🎮</div><div><div class="d-stat-val sc-c">3+</div><div class="d-stat-lbl">Turli o'yin yaratildi</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🧱</div><div><div class="d-stat-val sc-c">100+</div><div class="d-stat-lbl">Scratch blok ishlandi</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🦸</div><div><div class="d-stat-val sc-c">1</div><div class="d-stat-lbl">AI Sprite o'yinda!</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">❤️</div><div><div class="d-stat-val sc-c">∞</div><div class="d-stat-lbl">O'yin yaratish zavqi</div></div></div>
+    </div>
+    <div class="demo-lessons">
+      <div class="lcard sc" style="flex:1">
+        <div class="lcard-top"><div class="lnum n-sc">19</div><div class="ltitle">Final O'yin Yaratish</div></div>
+        <div class="lwow"><span class="lws">⭐</span><span>Har bola o'z tanlagan o'yinini yakunlaydi — to'liq ishlashi kerak!</span></div>
+        <div class="ltool">🛠 Scratch — mustaqil ish, o'qituvchi yordamida</div>
+      </div>
+      <div class="lcard sc" style="flex:1">
+        <div class="lcard-top"><div class="lnum n-sc">20</div><div class="ltitle">Scratch Demo Day 🎤</div></div>
+        <div class="lwow"><span class="lws">⭐</span><span>Har bola o'z o'yinini taqdim etadi — sinfdoshlari o'ynab ko'radi, ovoz beradi!</span></div>
+        <div class="ltool">🛠 Proyektor orqali ko'rsatish — "Eng yaxshi o'yin" tanlovi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 8: WEB HAFTA 11–12 ─── -->
+<div class="slide lesson-slide" id="s8">
+  <div class="ls-header">
+    <div class="ls-week wb">🌐 Web Dev — 11 va 12-Hafta: Internet Dunyosi!</div>
+    <div class="ls-meta">
+      <span class="chip c-wb">Darslar 21–24</span>
+      <span class="reward">🏆 Sovg'a: Web Explorer + HTML Dev Badge</span>
+    </div>
+  </div>
+  <div class="cards-2x2">
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">21</div><div class="ltitle">Internet Qanday Ishlaydi?</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Brauzer DevTools — "Inspect" bosib saytning "ichini" ko'rish!</span></div>
+      <div class="ltool">🛠 Chrome DevTools — har qanday sayt</div>
+    </div>
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">22</div><div class="ltitle">HTML — Birinchi Sahifa</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>45 daqiqada "Mening sahifam" — ism, rasm, rang bilan ishlaydi!</span></div>
+      <div class="ltool">🛠 CodePen yoki VS Code — laptop kerak</div>
+    </div>
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">23</div><div class="ltitle">CSS — Sahifani Chiroylash</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Bir xil HTML + turli CSS — butunlay boshqa ko'rinish. "Sehrgar" his-tuyg'usi!</span></div>
+      <div class="ltool">🛠 CodePen — rang, shrift, chegaralar</div>
+    </div>
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">24</div><div class="ltitle">Tugma va Hover Effekti</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Tugmaga sichqoncha olib borganda rang o'zgaradi — "Mening saytim jonlandi!"</span></div>
+      <div class="ltool">🛠 CodePen — CSS hover, transition</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 9: WEB HAFTA 13–14 ─── -->
+<div class="slide lesson-slide" id="s9">
+  <div class="ls-header">
+    <div class="ls-week wb">🌐 Web Dev — 13 va 14-Hafta: Portfolio Sayt + Internetga Chiqish!</div>
+    <div class="ls-meta">
+      <span class="chip c-wb">Darslar 25–28</span>
+      <span class="reward">🏆 Sovg'a: Web Designer + Full Stack Kids Badge</span>
+    </div>
+  </div>
+  <div class="cards-2x2">
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">25</div><div class="ltitle">Portfolio Sahifasi — Tuzilma</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>"Mening portfolio saytim" — ism, rasm, qiziqishlar, Scratch o'yinlari linki!</span></div>
+      <div class="ltool">🛠 CodePen yoki Neocities — laptop</div>
+    </div>
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">26</div><div class="ltitle">Portfolio — Dizayn va Rang</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>AI bilan rang palitra tanlash (Coolors.co) — professional ko'rinish!</span></div>
+      <div class="ltool">🛠 Coolors.co + CSS — o'z rang sxemasi</div>
+    </div>
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">27</div><div class="ltitle">Saytga AI va Scratch Qo'shish</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Scratch o'yini va AI klip portfolio saytiga embed qilinadi — hamma narsa bir joyda!</span></div>
+      <div class="ltool">🛠 HTML iframe, Scratch link embed</div>
+    </div>
+    <div class="lcard wb">
+      <div class="lcard-top"><div class="lnum n-wb">28</div><div class="ltitle">Saytni Internetga Chiqarish!</div></div>
+      <div class="lwow"><span class="lws">⭐</span><span>Real URL — "mening saytim internetda bor!" — ota-onaga yuboriladi!</span></div>
+      <div class="ltool">🛠 Neocities.org — bepul hosting</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 10: GRAND FINALE DEMO DAY ─── -->
+<div class="slide demo-slide" id="s10">
+  <div class="demo-banner wb-bg">
+    <div class="demo-trophy">🎓</div>
+    <div class="demo-text">
+      <div class="demo-heading" style="color:#fde68a">GRAND FINAL DEMO DAY — 15-Hafta!</div>
+      <div class="demo-desc">Ota-onalar taklif qilinadi! Har bola o'z saytini, o'yinini, AI klipini ko'rsatadi!</div>
+      <div class="demo-chips">
+        <span class="chip c-wb">🌐 Haqiqiy portfolio sayt</span>
+        <span class="chip c-wb">🎮 Scratch o'yini</span>
+        <span class="chip c-wb">🤖 AI yaratmalar</span>
+        <span class="chip c-wb">🏅 Sertifikat marosimi</span>
+      </div>
+    </div>
+  </div>
+  <div class="demo-body">
+    <div class="demo-stats">
+      <div class="demo-stats-title">15 haftada yaratildi 🚀</div>
+      <div class="d-stat"><div class="d-stat-icon">🌐</div><div><div class="d-stat-val wb-c">1</div><div class="d-stat-lbl">Haqiqiy internet sayt</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🎮</div><div><div class="d-stat-val wb-c">3+</div><div class="d-stat-lbl">Scratch o'yinlari</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🤖</div><div><div class="d-stat-val wb-c">10+</div><div class="d-stat-lbl">AI yaratmalar</div></div></div>
+      <div class="d-stat"><div class="d-stat-icon">🏅</div><div><div class="d-stat-val wb-c">8</div><div class="d-stat-lbl">Badge va sertifikatlar</div></div></div>
+    </div>
+    <div class="demo-lessons">
+      <div class="lcard wb" style="flex:1">
+        <div class="lcard-top"><div class="lnum n-wb">29</div><div class="ltitle">Taqdimotga Tayyorlik</div></div>
+        <div class="lwow"><span class="lws">⭐</span><span>Har bola 3 daqiqa — "Men nima yaratdim" — mashq qilish, savollar tayyor!</span></div>
+        <div class="ltool">🛠 Portfolio sayt + AI ishlar + Scratch o'yini — barchasini ko'rsatish</div>
+      </div>
+      <div class="lcard wb" style="flex:1">
+        <div class="lcard-top"><div class="lnum n-wb">30</div><div class="ltitle">Demo Day — Ota-Onalar Oldida! 🎤</div></div>
+        <div class="lwow"><span class="lws">⭐</span><span>Har bola o'z saytini, o'yinini, AI klipini ko'rsatadi — sertifikat topshiriladi!</span></div>
+        <div class="ltool">🛠 Proyektor + ota-onalar + sertifikat marosimi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── 11: BADGES ─── -->
+<div class="slide" id="s11" style="display:flex;flex-direction:column;gap:.9rem">
+  <div>
+    <div class="bdg-header">Qo'lga Kiritilgan Yutuqlar 🏆</div>
+    <div class="bdg-sub">30 dars davomida 8 ta maxsus badge va 3 ta sertifikat topshiriladi!</div>
+  </div>
+  <div class="bdg-grid">
+    <div class="badge-card ai"><div class="badge-icon">🔍</div><div class="badge-name">AI Explorer</div><div class="badge-desc">AI bilan birinchi uchrashуv — ChatGPT va Leonardo.ai</div></div>
+    <div class="badge-card ai"><div class="badge-icon">🎨</div><div class="badge-name">Creator</div><div class="badge-desc">AI rasm va video animatsiya yaratish ustasi</div></div>
+    <div class="badge-card ai"><div class="badge-icon">🎵</div><div class="badge-name">Music Producer</div><div class="badge-desc">Suno.ai bilan o'z qo'shig'ini yaratdi</div></div>
+    <div class="badge-card ai"><div class="badge-icon">✨</div><div class="badge-name">Prompt Master</div><div class="badge-desc">Yaxshi prompt = yaxshi natija sirrini biladi</div></div>
+    <div class="badge-card sc"><div class="badge-icon">💻</div><div class="badge-name">Coder</div><div class="badge-desc">Scratch da birinchi animatsiya va o'yinni yaratdi</div></div>
+    <div class="badge-card sc"><div class="badge-icon">🕹️</div><div class="badge-name">Game Dev Pro</div><div class="badge-desc">Platformer o'yin, score, lives — to'liq o'yin!</div></div>
+    <div class="badge-card wb"><div class="badge-icon">🌐</div><div class="badge-name">Web Designer</div><div class="badge-desc">HTML, CSS va portfolio sayt yaratish ustasi</div></div>
+    <div class="badge-card wb"><div class="badge-icon">🚀</div><div class="badge-name">Full Stack Kids</div><div class="badge-desc">AI + Scratch + Web — hammasi bitta saytda!</div></div>
+  </div>
+</div>
+
+<!-- ─── 12: FINALE ─── -->
+<div class="slide" id="s12" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.4rem">
+  <div class="finale-icon">🎓</div>
+  <div class="finale-title">Siz Texnologsiz!</div>
+  <div class="finale-sub">30 ta dars, 15 ta hafta, 3 ta sertifikat — va siz haqiqiy texnolog bo'ldingiz!</div>
+  <div class="cert-frame">
+    <div class="cert-crown">👑</div>
+    <div class="cert-name">Sertifikat Egasi</div>
+    <div class="cert-tagline">AI yaratuvchi · Scratch Game Developer<br>Web Designer · Full Stack Kids Graduate</div>
+  </div>
+  <div class="finale-tags">
+    <div class="ftag">🤖 AI Yaratuvchi</div>
+    <div class="ftag">🎮 O'yin Dasturchi</div>
+    <div class="ftag">🌐 Veb Dizayner</div>
+    <div class="ftag">🚀 Kelajak Texnologi</div>
+  </div>
+</div>
+
+</div><!-- /viewport -->
+
+<!-- ─── NAV ─── -->
+<nav class="nav">
+  <button class="nbtn" id="pb" onclick="go(-1)" disabled>← Orqaga</button>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0">
+    <div class="dots" id="dotbox"></div>
+    <div class="ctr" id="ctr">1 / 13</div>
+  </div>
+  <button class="nbtn" id="nb" onclick="go(1)">Keyingi →</button>
+</nav>
+</div><!-- /deck -->
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const N=slides.length;
+let cur=0;
+const dotTypes=['','ai','ai','ai','ai','sc','sc','sc','wb','wb','wb','wb',''];
+const db=document.getElementById('dotbox');
+for(let i=0;i<N;i++){
+  const d=document.createElement('div');
+  d.className='dot '+(dotTypes[i]||'');
+  d.onclick=()=>goTo(i);
+  db.appendChild(d);
+}
+function upd(){
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  document.getElementById('ctr').textContent=(cur+1)+' / '+N;
+  document.getElementById('pb').disabled=cur===0;
+  document.getElementById('nb').disabled=cur===N-1;
+}
+function goTo(n){
+  if(n===cur)return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('exit');
+  const prev=cur;cur=n;
+  setTimeout(()=>slides[prev].classList.remove('exit'),350);
+  slides[cur].classList.add('active');
+  slides[cur].scrollTop=0;
+  upd();
+}
+function go(d){if(cur+d>=0&&cur+d<N)goTo(cur+d);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+upd();
+</script>
+</body>
+</html>
